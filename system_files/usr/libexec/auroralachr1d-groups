@@ -1,0 +1,12 @@
+#!/usr/bin/bash
+# Give every wheel (admin) user live-capture rights in Wireshark.
+# Package groups live in /usr/lib/group on image-based systems; copy to /etc/group so usermod works.
+set -euo pipefail
+for grp in wireshark; do
+  if ! grep -q "^${grp}:" /etc/group; then
+    grep "^${grp}:" /usr/lib/group >> /etc/group
+  fi
+  for user in $(getent group wheel | cut -d: -f4 | tr ',' ' '); do
+    id -nG "$user" | grep -qw "$grp" || usermod -aG "$grp" "$user"
+  done
+done

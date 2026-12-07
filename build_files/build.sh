@@ -10,12 +10,11 @@ cp -avf "/ctx/system_files"/. /
 # Wireshark (Qt) with live capture: dumpcap is limited to the wireshark group.
 dnf5 install -y wireshark
 
-# ZeroTier: Fedora repos first, COPR fallback.
-if ! dnf5 install -y zerotier-one; then
-  dnf5 -y copr enable atim/zerotier-one
-  dnf5 install -y zerotier-one
-  dnf5 -y copr disable atim/zerotier-one
+# ZeroTier: packaged in RPM Fusion nonfree (not in Fedora repos).
+if ! dnf5 repo list --all | grep -q '^rpmfusion-nonfree'; then
+  dnf5 install -y "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
 fi
+dnf5 install -y --enablerepo='rpmfusion-nonfree*' zerotier-one
 
 ### Services
 systemctl enable zerotier-one.service

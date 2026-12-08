@@ -17,8 +17,18 @@ fi
 dnf5 install -y --enablerepo='rpmfusion-nonfree*' zerotier-one
 
 ### Signature policy: only accept auroralachr1d images signed with our cosign key.
+# Start from the base image's policy wherever it lives; write the result to /etc.
 POLICY=/etc/containers/policy.json
-jq '.transports.docker["ghcr.io/alachr1d/auroralachr1d"] = [{"type":"sigstoreSigned","keyPath":"/etc/pki/containers/auroralachr1d.pub","signedIdentity":{"type":"matchRepository"}}]' "$POLICY" > /tmp/policy.json
+for src in /etc/containers/policy.json /usr/etc/containers/policy.json /usr/share/containers/policy.json; do
+  if [ -f "$src" ]; then BASE_POLICY="$src"; break; fi
+done
+if [ -z "${BASE_POLICY:-}" ]; then
+  echo '{"default":[{"type":"insecureAcceptAnything"}],"transports":{"docker":{}}}' > /tmp/base-policy.json
+  BASE_POLICY=/tmp/base-policy.json
+fi
+echo "Base policy: $BASE_POLICY"
+mkdir -p /etc/containers
+jq '.transports.docker["ghcr.io/alachr1d/auroralachr1d"] = [{"type":"sigstoreSigned","keyPath":"/etc/pki/containers/auroralachr1d.pub","signedIdentity":{"type":"matchRepository"}}]' "$BASE_POLICY" > /tmp/policy.json
 mv /tmp/policy.json "$POLICY"
 cat "$POLICY"
 

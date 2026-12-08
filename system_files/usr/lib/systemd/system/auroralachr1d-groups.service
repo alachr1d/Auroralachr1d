@@ -1,0 +1,10 @@
+[Unit]
+Description=Auroralachr1d: add admin users to the wireshark group
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/auroralachr1d-groups
+
+[Install]
+WantedBy=multi-user.target

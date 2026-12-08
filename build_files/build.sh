@@ -16,6 +16,12 @@ if ! dnf5 repo list --all | grep -q '^rpmfusion-nonfree'; then
 fi
 dnf5 install -y --enablerepo='rpmfusion-nonfree*' zerotier-one
 
+### Signature policy: only accept auroralachr1d images signed with our cosign key.
+POLICY=/etc/containers/policy.json
+jq '.transports.docker["ghcr.io/alachr1d/auroralachr1d"] = [{"type":"sigstoreSigned","keyPath":"/etc/pki/containers/auroralachr1d.pub","signedIdentity":{"type":"matchRepository"}}]' "$POLICY" > /tmp/policy.json
+mv /tmp/policy.json "$POLICY"
+cat "$POLICY"
+
 ### Services
 systemctl enable zerotier-one.service
 systemctl enable auroralachr1d-groups.service

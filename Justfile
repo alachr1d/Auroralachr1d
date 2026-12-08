@@ -173,6 +173,18 @@ ostree-rechunk $target_image=image_name $tag=default_tag:
 
     GRAPHROOT="$(podman info --format '{{ '{{.Store.GraphRoot}}' }}')"
 
+    # Reuse the last published build's layer layout so unchanged files keep
+    # the same layers and clients download less. rpm-ostree reuses the layout
+    # of an existing image named as --output. Fresh build if none published yet.
+    CHUNKED="localhost/${target_image}-chunked:${tag}"
+    PREVIOUS="ghcr.io/${REPO_ORGANIZATION:-alachr1d}/${target_image}:${tag}"
+    if podman pull "${PREVIOUS}"; then
+        podman tag "${PREVIOUS}" "${CHUNKED}"
+    else
+        echo "No previous image found; building a fresh layout."
+        PREVIOUS=""
+    fi
+
     podman run --rm --pull=never --privileged \
       --mount=type=image,src="${target_image}:${tag}",target=/rpm-ostree \
       --mount=type=bind,src=${GRAPHROOT},target=/run/host-container-storage,rw \
@@ -184,7 +196,16 @@ ostree-rechunk $target_image=image_name $tag=default_tag:
       --format-version=2 \
       --bootc \
       --rootfs /rpm-ostree \
-      --output "containers-storage:[overlay@/run/host-container-storage+/run/rpm-ostree-storage]localhost/${target_image}:${tag}"
+      --output "containers-storage:[overlay@/run/host-container-storage+/run/rpm-ostree-storage]${CHUNKED}"
+
+    podman tag "${CHUNKED}" "localhost/${target_image}:${tag}"
+
+    if [[ -n "${PREVIOUS}" ]]; then
+        podman inspect --format '{{ '{{range .RootFS.Layers}}{{println .}}{{end}}' }}' "${PREVIOUS}" | sort > /tmp/prev-layers
+        podman inspect --format '{{ '{{range .RootFS.Layers}}{{println .}}{{end}}' }}' "${CHUNKED}" | sort > /tmp/new-layers
+        echo "Layers shared with previous build: $(comm -12 /tmp/prev-layers /tmp/new-layers | grep -c . || true) of $(grep -c . /tmp/new-layers)"
+        podman rmi "${PREVIOUS}" || true
+    fi
 
 # Generate Default Tag
 [group('Utility')]

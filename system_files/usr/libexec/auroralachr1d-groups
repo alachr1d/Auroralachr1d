@@ -1,10 +1,17 @@
 #!/usr/bin/bash
 # Give every wheel (admin) user live-capture rights in Wireshark.
-# Package groups live in /usr/lib/group on image-based systems; copy to /etc/group so usermod works.
+# Group IDs can shift between image builds, so follow whatever group owns
+# dumpcap in the booted image rather than trusting the name "wireshark".
+# Package groups live in /usr/lib/group on image-based systems; copy the
+# entry to /etc/group so usermod can manage it.
 set -euo pipefail
-for grp in wireshark; do
+groups_needed=()
+[ -e /usr/bin/dumpcap ] && groups_needed+=("$(stat -c %G /usr/bin/dumpcap)")
+getent group wireshark >/dev/null && groups_needed+=(wireshark)
+for grp in $(printf '%s\n' "${groups_needed[@]}" | sort -u); do
+  [ "$grp" = root ] && continue
   if ! grep -q "^${grp}:" /etc/group; then
-    grep "^${grp}:" /usr/lib/group >> /etc/group
+    grep "^${grp}:" /usr/lib/group >> /etc/group || continue
   fi
   for user in $(getent group wheel | cut -d: -f4 | tr ',' ' '); do
     id -nG "$user" | grep -qw "$grp" || usermod -aG "$grp" "$user"

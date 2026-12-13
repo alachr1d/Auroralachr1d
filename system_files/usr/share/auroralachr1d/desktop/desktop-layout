@@ -9,11 +9,11 @@ pair konsole --layout "$HOME/.local/share/konsole/quad.json"
 pair konsole --layout "$HOME/.local/share/konsole/quad.json"
 pair flatpak run com.google.Chrome --profile-directory=Default --app-id=fmpnliohjhemenmnlpbfagaolkdacoja
 pair flatpak run com.google.Chrome --profile-directory=Default --app-id=fmpnliohjhemenmnlpbfagaolkdacoja
-pair flatpak run org.mozilla.firefox
-pair flatpak run org.mozilla.firefox --new-window
+flatpak run org.mozilla.firefox &
+thunderbird &
 flatpak run com.mikrotik.WinBox &
 wireshark &
-flatpak run io.github.kolunmi.Bazaar &
+filelight &
 systemsettings &
 pair dolphin --new-window
 pair dolphin --new-window

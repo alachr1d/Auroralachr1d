@@ -34,10 +34,12 @@ rule desk1 "Chrome on 1" '^(google-chrome|com\.google\.Chrome)$' 1
 rule desk2 "Konsole on 2" 'konsole' 2
 rule desk3 "Claude on 3" 'fmpnliohjhemenmnlpbfagaolkdacoja' 3
 rule desk4 "Firefox on 4" 'firefox' 4
+rule desk4b "Thunderbird on 4" '[Tt]hunderbird' 4
 rule desk5 "WinBox on 5" '^WinBox$' 5
 rule desk5b "Wireshark on 5" '[Ww]ireshark' 5
 rule desk7a "System Settings on 7" 'systemsettings' 7
 rule desk7b "Bazaar on 7" '[Bb]azaar' 7
+rule desk7c "Filelight on 7" 'filelight' 7
 rule desk8 "Dolphin on 8" 'dolphin' 8
 rule desk9 "Virtual Machines on 9" 'virt-manager' 9
 rule desk9b "Remmina on 9" '[Rr]emmina' 9
@@ -48,8 +50,8 @@ for k in maximizehoriz maximizevert; do
 done
 kw --file kwinrulesrc --group desk1 --key fsplevel 4
 kw --file kwinrulesrc --group desk1 --key fsplevelrule 2
-kw --file kwinrulesrc --group General --key rules desk1,desk2,desk3,desk4,desk5,desk5b,desk7a,desk7b,desk8,desk9,desk9b
-kw --file kwinrulesrc --group General --key count 11
+kw --file kwinrulesrc --group General --key rules desk1,desk2,desk3,desk4,desk4b,desk5,desk5b,desk7a,desk7b,desk7c,desk8,desk9,desk9b
+kw --file kwinrulesrc --group General --key count 13
 
 echo "== Left/right screen placement script"
 mkdir -p ~/.local/share/kwin/scripts

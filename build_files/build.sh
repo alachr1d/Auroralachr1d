@@ -16,6 +16,9 @@ if ! dnf5 repo list --all | grep -q '^rpmfusion-nonfree'; then
 fi
 dnf5 install -y --enablerepo='rpmfusion-nonfree*' zerotier-one
 
+# Extra Plasma widgets (Notes sticky note, Dictionary, Color Picker, etc.); Aurora leaves them out.
+dnf5 install -y kdeplasma-addons
+
 ### Signature policy: only accept auroralachr1d images signed with our cosign key.
 # Start from the base image's policy wherever it lives; write the result to /etc.
 POLICY=/etc/containers/policy.json

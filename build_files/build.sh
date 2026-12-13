@@ -35,6 +35,10 @@ jq '.transports.docker["ghcr.io/alachr1d/auroralachr1d"] = [{"type":"sigstoreSig
 mv /tmp/policy.json "$POLICY"
 cat "$POLICY"
 
+### ujust recipes (ujust setup-desktop)
+mkdir -p /usr/share/ublue-os/just
+echo 'import "/usr/share/auroralachr1d/desktop/desktop.just"' >> /usr/share/ublue-os/just/60-custom.just
+
 ### Services
 systemctl enable zerotier-one.service
 systemctl enable auroralachr1d-groups.service

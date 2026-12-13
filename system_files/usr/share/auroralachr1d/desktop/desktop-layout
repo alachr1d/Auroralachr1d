@@ -1,0 +1,21 @@
+#!/bin/bash
+# Opens the 9-desktop layout at login. Window rules pick the desktop; the deskpairs
+# KWin script puts the first window of a pair on the left screen and the second on the right.
+# Edit this copy (~/.local/bin/desktop-layout) per machine.
+pair() { "$@" & sleep 4; }
+pair flatpak run com.google.Chrome
+pair flatpak run com.google.Chrome --new-window
+pair konsole --layout "$HOME/.local/share/konsole/quad.json"
+pair konsole --layout "$HOME/.local/share/konsole/quad.json"
+pair flatpak run com.google.Chrome --profile-directory=Default --app-id=fmpnliohjhemenmnlpbfagaolkdacoja
+pair flatpak run com.google.Chrome --profile-directory=Default --app-id=fmpnliohjhemenmnlpbfagaolkdacoja
+pair flatpak run org.mozilla.firefox
+pair flatpak run org.mozilla.firefox --new-window
+flatpak run com.mikrotik.WinBox &
+wireshark &
+flatpak run io.github.kolunmi.Bazaar &
+systemsettings &
+pair dolphin --new-window
+pair dolphin --new-window
+virt-manager &
+flatpak run org.remmina.Remmina &

@@ -1,5 +1,5 @@
 [Unit]
-Description=Auroralachr1d: add admin users to the wireshark group
+Description=Auroralachr1d: give admin users Wireshark capture rights
 After=local-fs.target
 
 [Service]
